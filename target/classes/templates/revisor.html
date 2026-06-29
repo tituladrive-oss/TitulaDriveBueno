@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel del revisor</title>
+    <link rel="stylesheet" href="../static/css/styles.css" th:href="@{/css/styles.css}">
+</head>
+<body>
+<header class="topbar">
+    <div>
+        <h1>Panel del revisor</h1>
+        <p th:text="${usuario.nombre}"></p>
+    </div>
+    <a th:href="@{/logout}" class="btn ghost">Salir</a>
+</header>
+
+<main class="container">
+    <section class="grid two">
+        <article class="card hero-card">
+            <span class="eyebrow">Pendientes</span>
+            <h2 th:text="${pendientes.size() + reenviados.size()}">0</h2>
+            <p>Documentos nuevos o reenviados por revisar</p>
+        </article>
+        <article class="card info-card">
+            <span class="eyebrow">Acciones</span>
+            <p>Abre un expediente, revisa el PDF local y marca el resultado según el método de titulación.</p>
+        </article>
+    </section>
+
+    <div th:if="${ok}" class="alert ok" th:text="${ok}"></div>
+    <div th:if="${error}" class="alert error" th:text="${error}"></div>
+
+    <section class="card">
+        <div class="section-title">
+            <div>
+                <span class="eyebrow">Expedientes</span>
+                <h2>Lista de egresados</h2>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Egresado</th>
+                    <th>Matrícula</th>
+                    <th>UES</th>
+                    <th>Programa</th>
+                    <th>Opción</th>
+                    <th>Acción</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="exp : ${expedientes}">
+                    <td th:text="${exp.egresado.nombre}"></td>
+                    <td th:text="${exp.egresado.matricula}"></td>
+                    <td th:text="${exp.egresado.ues}"></td>
+                    <td th:text="${exp.egresado.programaEstudios}"></td>
+                    <td th:text="${exp.opcionTitulacion}"></td>
+                    <td><a th:href="@{/revisor/expediente/{id}(id=${exp.id})}" class="btn small">Revisar</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<footer class="footer">
+    <p>TitulaDrive System · Panel del revisor</p>
+    <span>Versión local · Archivos PDF · UMB</span>
+</footer>
+</body>
+</html>

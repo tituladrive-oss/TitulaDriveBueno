@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TitulaDrive System</title>
+    <link rel="stylesheet" href="../static/css/styles.css" th:href="@{/css/styles.css}">
+</head>
+<body class="login-body">
+<main class="login-card">
+    <div class="brand">
+        <div class="brand-icon">TD</div>
+        <div>
+            <h1>TitulaDrive</h1>
+            <p>Control digital de expedientes</p>
+        </div>
+    </div>
+
+    <form th:action="@{/login}" method="post" class="form">
+        <div th:if="${error}" class="alert error" th:text="${error}"></div>
+
+        <label>Correo electrónico</label>
+        <input type="email" name="correo" placeholder="correo@ejemplo.com" required>
+
+        <label>Contraseña</label>
+        <input type="password" name="password" placeholder="••••••••" required>
+
+        <button type="submit" class="btn primary full">Entrar</button>
+    </form>
+
+    <div class="demo-users">
+        <strong>Usuarios de prueba</strong>
+        <span>Egresado: egresado@umb.edu.mx / 1234</span>
+        <span>Revisor: revisor@umb.edu.mx / 1234</span>
+    </div>
+</main>
+
+<footer class="footer login-footer">
+    <p>TitulaDrive System · Control digital de expedientes de titulación</p>
+    <span>Versión local para pruebas escolares</span>
+</footer>
+</body>
+</html>

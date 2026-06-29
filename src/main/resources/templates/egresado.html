@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel del egresado</title>
+    <link rel="stylesheet" href="../static/css/styles.css" th:href="@{/css/styles.css}">
+</head>
+<body>
+<header class="topbar">
+    <div>
+        <h1>Mi expediente</h1>
+        <p th:text="${usuario.nombre + ' · ' + usuario.matricula}"></p>
+    </div>
+    <a th:href="@{/logout}" class="btn ghost">Salir</a>
+</header>
+
+<main class="container">
+    <section class="grid two">
+        <article class="card hero-card">
+            <span class="eyebrow">Avance del expediente</span>
+            <h2 th:text="${porcentaje + '%'}">0%</h2>
+            <div class="progress"><div th:style="${'width:' + porcentaje + '%'}"></div></div>
+            <p><strong th:text="${aprobados}"></strong> de <strong th:text="${total}"></strong> documentos aprobados del método seleccionado</p>
+        </article>
+
+        <article class="card info-card">
+            <span class="eyebrow">Información</span>
+            <p><strong>UES:</strong> <span th:text="${usuario.ues}"></span></p>
+            <p><strong>Programa:</strong> <span th:text="${usuario.programaEstudios}"></span></p>
+            <p><strong>Método actual:</strong> <span th:text="${expediente.opcionTitulacion}"></span></p>
+        </article>
+    </section>
+
+    <section class="card method-card">
+        <div class="section-title">
+            <div>
+                <span class="eyebrow">Método de titulación</span>
+                <h2>Selecciona tu opción</h2>
+            </div>
+            <span class="pill">Actualiza el checklist</span>
+        </div>
+        <p class="muted">Al cambiar el método, el sistema muestra automáticamente los documentos que aplican según la cédula de control.</p>
+        <form th:action="@{/egresado/opcion}" method="post" class="method-form">
+            <select name="opcionTitulacion" required>
+                <option th:each="opcion : ${opcionesTitulacion}"
+                        th:value="${opcion}"
+                        th:text="${opcion}"
+                        th:selected="${opcion == expediente.opcionTitulacion}"></option>
+            </select>
+            <button class="btn primary" type="submit">Guardar método</button>
+        </form>
+    </section>
+
+    <div th:if="${ok}" class="alert ok" th:text="${ok}"></div>
+    <div th:if="${error}" class="alert error" th:text="${error}"></div>
+
+    <section class="card">
+        <div class="section-title">
+            <div>
+                <span class="eyebrow">Checklist</span>
+                <h2>Documentos requeridos</h2>
+            </div>
+            <span class="pill">Solo PDF</span>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Documento</th>
+                    <th>Estado</th>
+                    <th>Observación</th>
+                    <th>Archivo</th>
+                    <th>Subir / reenviar</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item : ${panel}">
+                    <td th:text="${item.requerido.numero}"></td>
+                    <td>
+                        <strong th:text="${item.requerido.nombre}"></strong>
+                        <small th:text="${item.requerido.descripcion}"></small>
+                    </td>
+                    <td>
+                        <span th:if="${item.subido == null}" class="badge estado-PENDIENTE">PENDIENTE</span>
+                        <span th:if="${item.subido != null}" class="badge" th:classappend="${' estado-' + item.subido.estado}" th:text="${item.subido.estado}"></span>
+                    </td>
+                    <td>
+                        <span th:if="${item.subido == null}">—</span>
+                        <span th:if="${item.subido != null}" th:text="${item.subido.observacionActual != null ? item.subido.observacionActual : item.subido.validacionPdf}"></span>
+                    </td>
+                    <td>
+                        <a th:if="${item.subido != null}" th:href="${item.subido.driveUrl}" target="_blank" class="link">Ver PDF</a>
+                        <span th:if="${item.subido == null}">—</span>
+                    </td>
+                    <td>
+                        <form th:if="${item.subido == null || item.subido.estado.name() != 'APROBADO'}"
+                              th:action="@{/egresado/subir/{id}(id=${item.requerido.id})}"
+                              method="post" enctype="multipart/form-data" class="upload-form">
+                            <input type="file" name="archivo" accept="application/pdf" required>
+                            <button class="btn small" type="submit">Subir</button>
+                        </form>
+                        <span th:if="${item.subido != null && item.subido.estado.name() == 'APROBADO'}" class="muted">Bloqueado</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<footer class="footer">
+    <p>TitulaDrive System · Control digital de expedientes de titulación</p>
+    <span>Versión local · Archivos PDF · UMB</span>
+</footer>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Revisión de expediente</title>
+    <link rel="stylesheet" href="../static/css/styles.css" th:href="@{/css/styles.css}">
+</head>
+<body>
+<header class="topbar">
+    <div>
+        <h1 th:text="${expediente.egresado.nombre}"></h1>
+        <p th:text="${expediente.egresado.matricula + ' · ' + expediente.egresado.programaEstudios}"></p>
+    </div>
+    <div class="actions">
+        <a th:href="@{/revisor}" class="btn ghost">Volver</a>
+        <a th:href="@{/logout}" class="btn ghost">Salir</a>
+    </div>
+</header>
+
+<main class="container">
+    <div th:if="${ok}" class="alert ok" th:text="${ok}"></div>
+    <div th:if="${error}" class="alert error" th:text="${error}"></div>
+
+    <section class="card info-card review-summary">
+        <span class="eyebrow">Datos del expediente</span>
+        <p><strong>UES:</strong> <span th:text="${expediente.egresado.ues}"></span></p>
+        <p><strong>Programa:</strong> <span th:text="${expediente.egresado.programaEstudios}"></span></p>
+        <p><strong>Método de titulación:</strong> <span th:text="${expediente.opcionTitulacion}"></span></p>
+    </section>
+
+    <section class="card">
+        <div class="section-title">
+            <div>
+                <span class="eyebrow">Revisión</span>
+                <h2>Documentos solicitados para este método</h2>
+            </div>
+        </div>
+
+        <div class="doc-list">
+            <article class="doc-card" th:each="item : ${panel}">
+                <div class="doc-header">
+                    <div>
+                        <span class="doc-number" th:text="${item.requerido.numero}"></span>
+                        <h3 th:text="${item.requerido.nombre}"></h3>
+                        <p th:text="${item.requerido.descripcion}"></p>
+                    </div>
+                    <span th:if="${item.subido == null}" class="badge estado-PENDIENTE">PENDIENTE</span>
+                    <span th:if="${item.subido != null}" class="badge" th:classappend="${' estado-' + item.subido.estado}" th:text="${item.subido.estado}"></span>
+                </div>
+
+                <div th:if="${item.subido == null}" class="empty-state">
+                    El egresado aún no ha subido este documento.
+                </div>
+
+                <div th:if="${item.subido != null}" class="review-box">
+                    <p><strong>Archivo:</strong> <span th:text="${item.subido.nombreArchivo}"></span></p>
+                    <p><strong>Versión:</strong> <span th:text="${item.subido.version}"></span></p>
+                    <p><strong>Validación automática:</strong> <span th:text="${item.subido.validacionPdf}"></span></p>
+                    <p th:if="${item.subido.observacionActual}"><strong>Última observación:</strong> <span th:text="${item.subido.observacionActual}"></span></p>
+
+                    <div class="actions">
+                        <a th:href="${item.subido.driveUrl}" target="_blank" class="btn small ghost">Abrir PDF</a>
+                    </div>
+
+                    <form th:action="@{/revisor/documento/{id}/revisar(id=${item.subido.id})}" method="post" class="review-form">
+                        <label>Resultado</label>
+                        <select name="resultado" required>
+                            <option th:each="r : ${resultados}" th:value="${r}" th:text="${r}"></option>
+                        </select>
+
+                        <label>Observación para el egresado</label>
+                        <textarea name="comentario" rows="3" placeholder="Ejemplo: El documento se ve borroso, favor de escanearlo nuevamente."></textarea>
+
+                        <button class="btn primary" type="submit">Guardar revisión</button>
+                    </form>
+                </div>
+            </article>
+        </div>
+    </section>
+</main>
+
+<footer class="footer">
+    <p>TitulaDrive System · Panel de revisión documental</p>
+    <span>Versión local · Archivos PDF · UMB</span>
+</footer>
+</body>
+</html>
